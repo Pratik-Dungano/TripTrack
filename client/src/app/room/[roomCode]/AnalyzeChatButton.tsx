@@ -14,7 +14,12 @@ export default function AnalyzeChatButton({ roomCode, onPollGenerated }:{ roomCo
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ roomCode }),
     });
-    const aiData = await aiRes.json();
+    let aiData: any = {};
+    try {
+      aiData = await aiRes.json();
+    } catch {
+      aiData = { message: "Failed to parse AI response" };
+    }
     if(!aiRes.ok) { setError(aiData.message || "AI Analysis Error"); setLoading(false); return; }
     // 2. Generate poll
     const pollRes = await fetch(`${API_URL}/api/v1/poll/generate`, {
@@ -22,9 +27,16 @@ export default function AnalyzeChatButton({ roomCode, onPollGenerated }:{ roomCo
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ roomCode, aiResult: aiData.analysis }),
     });
-    const pollData = await pollRes.json();
+    let pollData: any = {};
+    try {
+      pollData = await pollRes.json();
+    } catch {
+      pollData = { message: "Failed to parse poll response" };
+    }
     if(pollRes.ok) {
-      onPollGenerated(pollData.poll);
+      if (pollData.poll) {
+        onPollGenerated(pollData.poll);
+      }
     } else {
       setError(pollData.message || "Poll Error");
     }

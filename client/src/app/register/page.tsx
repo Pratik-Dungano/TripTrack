@@ -19,13 +19,19 @@ export default function Register() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ name, email, password }),
     });
-    let data = {};
-    try { data = await res.json(); } catch { data = { message: await res.text() } }
+    let data: any = {};
+    try { 
+      data = await res.json(); 
+    } catch { 
+      data = { message: await res.text() }; 
+    }
     if(res.ok){
-      localStorage.setItem("triptrack_token", data.token);
-      localStorage.setItem("triptrack_user", JSON.stringify(data.user));
-      router.push("/dashboard");
-    }else{
+      if (data.token && data.user) {
+        localStorage.setItem("triptrack_token", data.token);
+        localStorage.setItem("triptrack_user", JSON.stringify(data.user));
+        router.push("/dashboard");
+      }
+    } else {
       setError(data.message || "Registration failed");
     }
   }

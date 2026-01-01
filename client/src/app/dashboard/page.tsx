@@ -44,15 +44,27 @@ export default function Dashboard() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ hostId: user.id }),
     });
-    const data = await res.json();
+    let data: any = {};
+    try {
+      data = await res.json();
+    } catch {
+      data = { message: "Failed to parse response" };
+    }
     if(res.ok) {
       // Refresh rooms list
       const roomsRes = await fetch(`${API_URL}/api/v1/rooms/my/${user.id}`);
       if (roomsRes.ok) {
-        const roomsData = await roomsRes.json();
+        let roomsData: any = {};
+        try {
+          roomsData = await roomsRes.json();
+        } catch {
+          roomsData = { rooms: [] };
+        }
         setMyRooms(roomsData.rooms || []);
       }
-      router.push(`/room/${data.room.roomCode}`);
+      if (data.room?.roomCode) {
+        router.push(`/room/${data.room.roomCode}`);
+      }
     } else {
       setError(data.message || "Could not create room");
     }
@@ -66,7 +78,12 @@ export default function Dashboard() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId: user.id, roomCode }),
     });
-    const data = await res.json();
+    let data: any = {};
+    try {
+      data = await res.json();
+    } catch {
+      data = { message: "Failed to parse response" };
+    }
     if(res.ok) {
       router.push(`/room/${roomCode}`);
     } else {
@@ -122,9 +139,16 @@ export default function Dashboard() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ userId: user.id, roomCode }),
     });
-    const data = await res.json();
+    let data: any = {};
+    try {
+      data = await res.json();
+    } catch {
+      data = { message: "Failed to parse response" };
+    }
     if(res.ok) {
-      router.push(`/room/${data.room.roomCode}`);
+      if (data.room?.roomCode) {
+        router.push(`/room/${data.room.roomCode}`);
+      }
     } else {
       setError(data.message || "Could not join room");
     }

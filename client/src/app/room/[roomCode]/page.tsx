@@ -36,14 +36,24 @@ export default function RoomPage() {
       try {
         const res = await fetch(`${API_URL}/api/v1/rooms/${roomCode}/info`);
         if (res.ok) {
-          const data = await res.json();
+          let data: any = {};
+          try {
+            data = await res.json();
+          } catch {
+            data = {};
+          }
           setRoomExists(true);
-          setIsHost(data.room.hostId === user.id);
+          setIsHost(data.room?.hostId === user.id);
           
           // Load messages after confirming room exists
           const messagesRes = await fetch(`${API_URL}/api/v1/rooms/${roomCode}/messages`);
           if (messagesRes.ok) {
-            const messagesData = await messagesRes.json();
+            let messagesData: any = {};
+            try {
+              messagesData = await messagesRes.json();
+            } catch {
+              messagesData = { messages: [] };
+            }
             setMessages(messagesData.messages || []);
           }
         } else if (res.status === 404) {
@@ -164,7 +174,12 @@ export default function RoomPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ userId: user.id }),
       });
-      const data = await res.json();
+      let data: any = {};
+      try {
+        data = await res.json();
+      } catch {
+        data = { message: "Failed to parse response" };
+      }
       if (res.ok) {
         toast.setSuccess("Room terminated successfully.");
         router.push("/dashboard");

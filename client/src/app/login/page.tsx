@@ -17,12 +17,19 @@ export default function Login() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email, password }),
     });
-    const data = await res.json();
+    let data: any = {};
+    try {
+      data = await res.json();
+    } catch {
+      data = { message: "Failed to parse response" };
+    }
     if(res.ok){
-      localStorage.setItem("triptrack_token", data.token);
-      localStorage.setItem("triptrack_user", JSON.stringify(data.user));
-      router.push("/dashboard");
-    }else{
+      if (data.token && data.user) {
+        localStorage.setItem("triptrack_token", data.token);
+        localStorage.setItem("triptrack_user", JSON.stringify(data.user));
+        router.push("/dashboard");
+      }
+    } else {
       setError(data.message || "Login failed");
     }
   }
